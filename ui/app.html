@@ -1,0 +1,411 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="indigo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChronoFlow — Modern Clock & Alarm Studio</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="popup-mode">
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 1.5"></path>
+            <path d="M5 3 2 6"></path>
+            <path d="m22 6-3-3"></path>
+          </svg>
+        </div>
+        <span>ChronoFlow</span>
+      </div>
+      <div class="header-actions">
+        <button id="btn-mute-toggle" class="icon-btn" title="Mute / Unmute all alarms">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+          </svg>
+        </button>
+        <button id="btn-theme-quick" class="icon-btn" title="Switch theme (Dark / OLED / Light)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <button id="btn-expand-tab" class="icon-btn" title="Open full-screen clock & dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+        <button id="btn-new-alarm-top" class="btn btn-primary btn-sm" title="Create new alarm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Alarm
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Ringing Alert Banner -->
+    <div id="ring-banner" class="ring-banner hidden">
+      <div class="ring-banner-info">
+        <span class="ring-dot"></span>
+        <div style="min-width:0">
+          <div id="ring-banner-title" style="font-weight:700;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Alarm Ringing</div>
+          <div class="text-xs muted">Click to snooze or dismiss</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:5px;flex-shrink:0;">
+        <button id="btn-banner-open" class="btn btn-danger btn-xs">Open</button>
+        <button id="btn-banner-dismiss" class="btn btn-xs">Dismiss</button>
+      </div>
+    </div>
+
+    <!-- Main Content Views -->
+    <main class="app-main">
+      <!-- VIEW 1: CLOCK -->
+      <section id="view-clock" class="view-panel active">
+        <div class="card clock-hero">
+          <div class="clock-style-toggle" role="group" aria-label="Clock display style">
+            <button class="seg-btn" data-clock-style="both">Both</button>
+            <button class="seg-btn" data-clock-style="digital">Digital</button>
+            <button class="seg-btn" data-clock-style="analog">Analog</button>
+          </div>
+
+          <div id="analog-wrap" class="analog-wrap">
+            <svg id="analog-svg" class="analog-clock" viewBox="0 0 200 200">
+              <defs>
+                <linearGradient id="dialRim" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="rgba(148,163,184,0.35)"></stop>
+                  <stop offset="100%" stop-color="rgba(99,102,241,0.28)"></stop>
+                </linearGradient>
+              </defs>
+              <circle cx="100" cy="100" r="94" fill="rgba(15,23,42,0.42)" stroke="url(#dialRim)" stroke-width="2.5"></circle>
+              <g id="analog-ticks"></g>
+              <line id="hand-hour" x1="100" y1="100" x2="100" y2="54" stroke="var(--text)" stroke-width="5" stroke-linecap="round"></line>
+              <line id="hand-minute" x1="100" y1="100" x2="100" y2="34" stroke="var(--text)" stroke-width="3.2" stroke-linecap="round"></line>
+              <line id="hand-second" x1="100" y1="114" x2="100" y2="26" stroke="var(--accent-2)" stroke-width="1.8" stroke-linecap="round"></line>
+              <circle cx="100" cy="100" r="5" fill="var(--accent)"></circle>
+              <circle cx="100" cy="100" r="2" fill="#fff"></circle>
+            </svg>
+          </div>
+
+          <div id="digital-wrap" class="digital-display">
+            <span id="digital-hm" class="digital-hm">--:--</span>
+            <div class="digital-meta">
+              <span id="digital-sec" class="digital-sec">--</span>
+              <span id="digital-ampm" class="digital-ampm"></span>
+            </div>
+          </div>
+
+          <div id="clock-date" class="clock-date">—</div>
+          <div class="clock-tz">
+            <button id="clock-tz-btn" class="clock-tz-btn" type="button" title="Click to change clock timezone">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8"></path><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"></path>
+              </svg>
+              <span id="clock-tz-text">—</span>
+              <span style="opacity:0.7;">▾</span>
+            </button>
+          </div>
+          <div id="clock-tz-picker" class="clock-tz-picker hidden">
+            <select id="clock-tz-inline" class="select" aria-label="Primary clock timezone"></select>
+            <button id="btn-clock-tz-reset" class="btn btn-xs hidden" type="button" title="Reset to browser timezone">Local</button>
+          </div>
+
+          <button id="next-alarm-pill" class="next-alarm-pill hidden">
+            <span>⏰</span>
+            <span id="next-alarm-pill-text">Next alarm</span>
+          </button>
+        </div>
+
+        <div class="section-head">
+          <span class="section-title">Quick Relative Alarm</span>
+        </div>
+        <div class="quick-grid">
+          <button class="quick-chip" data-quick-min="5"><strong>+5m</strong><span>Quick nap</span></button>
+          <button class="quick-chip" data-quick-min="15"><strong>+15m</strong><span>Power break</span></button>
+          <button class="quick-chip" data-quick-min="25"><strong>+25m</strong><span>Focus block</span></button>
+          <button class="quick-chip" data-quick-min="60"><strong>+1h</strong><span>Reminder</span></button>
+        </div>
+
+        <div class="section-head">
+          <span class="section-title">Popular Alarm Combinations</span>
+          <button id="btn-see-templates" class="btn btn-ghost btn-xs">All Alarms →</button>
+        </div>
+        <div id="clock-templates-grid" class="templates-grid"></div>
+      </section>
+
+      <!-- VIEW 2: ALARMS -->
+      <section id="view-alarms" class="view-panel">
+        <div class="alarms-toolbar">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input id="alarm-search" class="input" type="search" placeholder="Search alarms or schedules...">
+          </div>
+          <button id="btn-toggle-templates" class="btn btn-sm" title="Browse quick templates">Templates</button>
+        </div>
+
+        <div id="alarm-filter-strip" class="filter-strip"></div>
+
+        <div id="templates-drawer" class="card hidden" style="margin-bottom:10px;">
+          <div class="flex-between" style="margin-bottom:8px;">
+            <strong style="font-size:12px;">One-Click Combination Templates</strong>
+            <button id="btn-close-templates" class="btn btn-ghost btn-xs">Close</button>
+          </div>
+          <div id="alarms-templates-grid" class="templates-grid"></div>
+        </div>
+
+        <div id="alarms-list" class="alarms-list"></div>
+      </section>
+
+      <!-- VIEW 3: WORLD CLOCK -->
+      <section id="view-world" class="view-panel">
+        <div class="card" style="margin-bottom:10px;">
+          <div class="field-label" style="margin-bottom:6px;">
+            <span>Add City / Timezone</span>
+          </div>
+          <div class="inline-row">
+            <select id="world-tz-select" class="select"></select>
+            <button id="btn-add-world" class="btn btn-primary btn-sm">Add</button>
+          </div>
+        </div>
+        <div id="world-list" class="world-list"></div>
+      </section>
+
+      <!-- VIEW 4: TIMER & STOPWATCH -->
+      <section id="view-timer" class="view-panel">
+        <div class="subtabs">
+          <button class="seg-btn active" data-timer-subtab="countdown">Countdown Timers</button>
+          <button class="seg-btn" data-timer-subtab="stopwatch">Stopwatch</button>
+        </div>
+
+        <!-- Countdown subtab -->
+        <div id="subtab-countdown">
+          <div class="card">
+            <div class="field" style="margin-bottom:8px;">
+              <input id="timer-label-input" class="input" placeholder="Timer label (e.g. Tea, Pomodoro, Laundry)">
+            </div>
+            <div class="timer-form">
+              <div class="timer-unit">
+                <label>Hours</label>
+                <input id="timer-h" class="input" type="number" min="0" max="99" value="0">
+              </div>
+              <div class="timer-unit">
+                <label>Mins</label>
+                <input id="timer-m" class="input" type="number" min="0" max="59" value="5">
+              </div>
+              <div class="timer-unit">
+                <label>Secs</label>
+                <input id="timer-s" class="input" type="number" min="0" max="59" value="0">
+              </div>
+              <button id="btn-start-timer" class="btn btn-primary" style="height:33px;">Start</button>
+            </div>
+            <div class="inline-row" style="margin-top:8px;">
+              <select id="timer-sound-select" class="select" style="flex:1;padding:5px 8px;font-size:11.5px;" aria-label="Timer completion tone"></select>
+              <button id="btn-preview-timer-sound" class="btn btn-xs" type="button">Preview</button>
+            </div>
+            <div class="filter-strip" style="margin-top:9px;margin-bottom:0;padding-bottom:0;">
+              <button class="chip-filter" data-timer-preset="60">1m</button>
+              <button class="chip-filter" data-timer-preset="300">5m</button>
+              <button class="chip-filter" data-timer-preset="600">10m</button>
+              <button class="chip-filter" data-timer-preset="900">15m</button>
+              <button class="chip-filter" data-timer-preset="1500">25m Focus</button>
+              <button class="chip-filter" data-timer-preset="1800">30m</button>
+              <button class="chip-filter" data-timer-preset="3600">1h</button>
+            </div>
+          </div>
+          <div id="timers-list"></div>
+        </div>
+
+        <!-- Stopwatch subtab -->
+        <div id="subtab-stopwatch" class="hidden">
+          <div class="card">
+            <div class="stopwatch-display">
+              <span id="sw-main">00:00:00</span><span id="sw-ms" class="stopwatch-ms">.00</span>
+            </div>
+            <div class="stopwatch-controls">
+              <button id="btn-sw-start" class="btn btn-primary">Start</button>
+              <button id="btn-sw-lap" class="btn" disabled>Lap</button>
+              <button id="btn-sw-reset" class="btn btn-ghost">Reset</button>
+            </div>
+            <div id="sw-laps" class="laps-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: SETTINGS & HISTORY -->
+      <section id="view-settings" class="view-panel">
+        <div class="card">
+          <div class="section-title" style="margin-bottom:6px;">Appearance</div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Theme</div>
+              <div class="setting-desc">Midnight Slate, true black OLED, or light</div>
+            </div>
+            <select id="set-theme" class="select" style="width:120px;">
+              <option value="dark">Dark</option>
+              <option value="oled">OLED Black</option>
+              <option value="light">Light</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Accent Color</div>
+              <div class="setting-desc">Highlight glow &amp; active controls</div>
+            </div>
+            <div class="accent-swatches" id="accent-swatches">
+              <button class="swatch" data-accent="indigo" style="background:#6366f1" title="Indigo"></button>
+              <button class="swatch" data-accent="cyan" style="background:#06b6d4" title="Cyan"></button>
+              <button class="swatch" data-accent="emerald" style="background:#10b981" title="Emerald"></button>
+              <button class="swatch" data-accent="amber" style="background:#f59e0b" title="Amber"></button>
+              <button class="swatch" data-accent="rose" style="background:#f43f5e" title="Rose"></button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">12-Hour Clock Format</div>
+              <div class="setting-desc">Display AM/PM across clock and alarms</div>
+            </div>
+            <label class="switch"><input id="set-hour12" type="checkbox"><span class="switch-track"></span></label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Show Seconds</div>
+              <div class="setting-desc">Include sweeping hand and digital seconds</div>
+            </div>
+            <label class="switch"><input id="set-seconds" type="checkbox"><span class="switch-track"></span></label>
+          </div>
+          <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:7px;">
+            <div class="flex-between">
+              <div>
+                <div class="setting-label">Clock Timezone</div>
+                <div class="setting-desc">Defaults to your browser timezone</div>
+              </div>
+              <button id="btn-set-tz-reset" class="btn btn-ghost btn-xs hidden" type="button">Reset to local</button>
+            </div>
+            <select id="set-clock-tz" class="select"></select>
+          </div>
+          <div class="setting-row" style="flex-direction:column;align-items:stretch;gap:7px;">
+            <div>
+              <div class="setting-label">Default Alarm Tone</div>
+              <div class="setting-desc">Pre-selected tone for new &amp; quick alarms</div>
+            </div>
+            <div class="inline-row">
+              <select id="set-default-sound" class="select" style="flex:1;"></select>
+              <button id="btn-preview-default-sound" class="btn btn-sm" type="button">Preview</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="setting-label">Toolbar Badge Count</div>
+              <div class="setting-desc">Show number of enabled alarms on icon</div>
+            </div>
+            <label class="switch"><input id="set-badge" type="checkbox"><span class="switch-track"></span></label>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title" style="margin-bottom:8px;">Backup &amp; Bulk Actions</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            <button id="btn-export-json" class="btn btn-sm">Export Backup</button>
+            <button id="btn-import-json" class="btn btn-sm">Import Backup</button>
+            <input id="import-file-input" type="file" accept="application/json" class="hidden">
+            <button id="btn-disable-all" class="btn btn-sm">Pause All Alarms</button>
+            <button id="btn-enable-all" class="btn btn-sm">Resume All</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="flex-between" style="margin-bottom:6px;">
+            <span class="section-title">Recent Activity Log</span>
+            <button id="btn-clear-history" class="btn btn-ghost btn-xs">Clear</button>
+          </div>
+          <div id="history-list" class="muted text-xs">No events yet.</div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Navigation -->
+    <nav class="app-nav" aria-label="Primary">
+      <button class="nav-btn active" data-view="clock">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>
+        </svg>
+        <span>Clock</span>
+      </button>
+      <button class="nav-btn" data-view="alarms">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2 1.5"></path><path d="M5 3 2 6"></path><path d="m22 6-3-3"></path>
+        </svg>
+        <span>Alarms</span>
+      </button>
+      <button class="nav-btn" data-view="world">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="9"></circle><path d="M3.6 9h16.8M3.6 15h16.8"></path><path d="M11.5 3a17 17 0 0 0 0 18M12.5 3a17 17 0 0 1 0 18"></path>
+        </svg>
+        <span>World</span>
+      </button>
+      <button class="nav-btn" data-view="timer">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="10" y1="2" x2="14" y2="2"></line><line x1="12" y1="14" x2="15" y2="11"></line><circle cx="12" cy="14" r="8"></circle>
+        </svg>
+        <span>Timer</span>
+      </button>
+      <button class="nav-btn" data-view="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Full Alarm Combination Builder Modal -->
+  <div id="alarm-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 id="modal-title">New Alarm</h2>
+        <button id="modal-close" class="icon-btn" title="Close">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Live natural language summary + next 3 fire times -->
+      <div class="live-preview-bar">
+        <div id="modal-live-summary" class="live-summary">—</div>
+        <div id="modal-live-next" class="live-next-list"></div>
+      </div>
+
+      <div id="modal-body" class="modal-body"></div>
+
+      <div class="modal-footer">
+        <div style="display:flex;gap:6px;">
+          <button id="modal-test-btn" class="btn btn-sm" title="Preview ringing screen &amp; sound">Test</button>
+          <button id="modal-delete-btn" class="btn btn-danger btn-sm hidden">Delete</button>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button id="modal-cancel-btn" class="btn btn-ghost btn-sm">Cancel</button>
+          <button id="modal-save-btn" class="btn btn-primary btn-sm">Save Alarm</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

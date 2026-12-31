@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en" data-theme="dark" data-accent="indigo">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alarm Ringing — ChronoFlow</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+    .ring-stage {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      backdrop-filter: blur(22px);
+      border: 1px solid var(--border-strong);
+      border-radius: 28px;
+      padding: 32px 24px 26px;
+      text-align: center;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+    .pulse-ring {
+      width: 84px;
+      height: 84px;
+      margin: 0 auto 18px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 36px;
+      box-shadow: 0 0 0 0 var(--accent-glow);
+      animation: ringPulse 1.5s infinite ease-out, bellShake 1.2s infinite ease-in-out;
+    }
+    @keyframes ringPulse {
+      0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+      70% { box-shadow: 0 0 0 28px rgba(99, 102, 241, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0); }
+    }
+    @keyframes bellShake {
+      0%, 100% { transform: rotate(0deg); }
+      15% { transform: rotate(10deg); }
+      30% { transform: rotate(-10deg); }
+      45% { transform: rotate(6deg); }
+      60% { transform: rotate(-6deg); }
+      75% { transform: rotate(0deg); }
+    }
+    .ring-clock {
+      font-size: 52px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.04em;
+      line-height: 1;
+    }
+    .ring-label {
+      margin-top: 10px;
+      font-size: 19px;
+      font-weight: 700;
+    }
+    .ring-note {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .ring-schedule {
+      margin-top: 6px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .challenge-box {
+      margin-top: 20px;
+      padding: 14px;
+      border-radius: 16px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-strong);
+      text-align: left;
+    }
+    .challenge-prompt {
+      font-size: 18px;
+      font-weight: 700;
+      text-align: center;
+      margin: 8px 0 10px;
+      letter-spacing: -0.01em;
+    }
+    .challenge-err {
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--danger);
+      text-align: center;
+      min-height: 16px;
+    }
+    .hold-btn {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 13.5px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .hold-fill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: none;
+      z-index: 0;
+    }
+    .hold-label {
+      position: relative;
+      z-index: 1;
+    }
+    .ring-actions {
+      margin-top: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .ring-btn-lg {
+      width: 100%;
+      padding: 13px 16px;
+      font-size: 14px;
+      border-radius: 14px;
+    }
+    .snooze-pills {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <div class="ring-stage">
+    <div class="pulse-ring" aria-hidden="true">⏰</div>
+    <div id="ring-clock" class="ring-clock">--:--</div>
+    <div id="ring-label" class="ring-label">Alarm</div>
+    <div id="ring-note" class="ring-note hidden"></div>
+    <div id="ring-schedule" class="ring-schedule"></div>
+
+    <div id="challenge-area"></div>
+
+    <div class="ring-actions">
+      <button id="btn-dismiss" class="btn btn-primary ring-btn-lg">Dismiss Alarm</button>
+      <div id="snooze-section">
+        <button id="btn-snooze" class="btn ring-btn-lg">Snooze 5 min</button>
+        <div id="snooze-pills" class="snooze-pills">
+          <button class="chip-filter" data-snz="1">1m</button>
+          <button class="chip-filter" data-snz="5">5m</button>
+          <button class="chip-filter" data-snz="10">10m</button>
+          <button class="chip-filter" data-snz="15">15m</button>
+        </div>
+        <div id="snooze-left" class="dim text-xs" style="margin-top:4px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="ring.js"></script>
+</body>
+</html>
